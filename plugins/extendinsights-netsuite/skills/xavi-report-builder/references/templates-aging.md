@@ -1,8 +1,9 @@
 # A/R and A/P Aging
 
-Requires **XAVI add-in 1.13 or later** (available to every licensed customer). Build
-this report directly by default; see [report-templates.md](report-templates.md) for
-the optional built-in task pane alternative if the user asks for it.
+Requires **XAVI add-in 1.14 or later** (`1.13+` for `XAVI.AGING` alone; `1.14+` for
+multi-value / `XAVI_NULL` dimension filters; available to every licensed customer).
+Build this report directly by default; see [report-templates.md](report-templates.md)
+for the optional built-in task pane alternative if the user asks for it.
 
 ## Inputs and helpers
 
@@ -98,7 +99,7 @@ wants each subsidiary shown in its own base currency on one sheet (rather than o
 
 Seed `C31` first (or `D31` in multi-subsidiary mode) and confirm numeric resolution
 before bulk filling the entity list. If `XAVI.AGING` returns `#VALUE!` or `#NAME?`
-on first use, follow the 1.13+ version check and reload step in
+on first use, follow the 1.14+ version check and reload step in
 [formulas.md](formulas.md). Note that **Drill Down** works on `BALANCE`,
 `BALANCECURRENCY`, and `TYPEBALANCE` only — not `AGING`. Tie out each subsidiary /
 currency subgroup against NetSuite's A/R or A/P Aging report (or equivalent SuiteQL /
