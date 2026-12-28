@@ -47,12 +47,25 @@ unless Custom Segments or Fields filtering was requested):
 ### Formula-specific notes
 
 - **Accounting book (`B8`):** Optional; leave empty to default to the Primary Book.
+  Base-book and non-OneWorld accounts are handled automatically (including custom
+  roles without Subsidiaries or Multi-Book access, which default Subsidiary to
+  `"Company"` and Accounting Book to `"Primary Accounting Book"`).
 - **Budget category (`B7`):** Used by `XAVI.BUDGET` (arg 9). Leaving `B7` blank or
   passing `"All Categories"` omits the category filter and **sums every NetSuite
   budget category** — confirm the user's target category for NetSuite budgets and use
   blank / `"All Categories"` only when they explicitly request all categories.
-- **Dimension filters (`B4:B6`):** Accept a single name or ID; append
-  ` (Consolidated)` after a name to include children.
+- **Dimension filters (`B4:B6`):** Accept a single name or ID, or multiple
+  comma-separated values (e.g. `Sales, Marketing` or `10, 20`; escape a literal
+  comma inside a name as `\,`). Append ` (Consolidated)` after a name to include
+  children. Use `XAVI_NULL` (`None` in the Filters pane) alone or combined with
+  other values (e.g. `Sales, XAVI_NULL`) for transactions with no value in that
+  dimension. Supported across `BALANCE`, `BALANCECURRENCY`, `TYPEBALANCE`, `BUDGET`,
+  `NETINCOME`, `RETAINEDEARNINGS`, `AGING`, report filter cells, and Drill Down
+  (values within one dimension OR-match; filters across dimensions AND-match).
+- **Non-OneWorld currency conversion (`BALANCECURRENCY`):** On non-OneWorld
+  accounts, leave `currency` blank. Passing a non-base currency (or any currency
+  with a custom role) returns `#N/A` with `"XAVI: Currency conversion isn't
+  available for this account. Leave Currency blank."`
 - **Custom Segments (`customSegment`, `B13`):** Penultimate argument on `BALANCE`,
   `BALANCECURRENCY`, `TYPEBALANCE`, `NETINCOME`, `RETAINEDEARNINGS`, and `AGING`
   (not supported on `BUDGET` or `CTA`). Cell text format:
@@ -142,6 +155,7 @@ the add-in.
 | `TIMEOUT` | Report incomplete fetch; bounded retry after checking connectivity |
 | `#BUSY!` / transient `#CALC!` | Wait within the host's execution budget, then report pending |
 | `#VALUE!` | Re-enter once; if persistent, check add-in version (1.13+), signature arg order, input types, periods, and per-sheet Fields/Custom Segments toggle |
+| `#N/A` | Check for an unrecognized dimension filter value or `BALANCECURRENCY` currency argument on a non-OneWorld account (hover cell for XAVI reason; leave currency blank on non-OneWorld) |
 | Slow Balance Sheet load | Run **Preload Balance Sheet** under task pane **Performance Tools** |
 | Stale lookups / outdated periods or accounts | Run **Clear Local Cache** under task pane **Settings** |
 | Numeric zero | Check account activity, period, budget category, and filter scope before deciding it is correct |

@@ -23,6 +23,7 @@ describes the correct plan.
 | Delayed Actual/Budget resolution | Timeout reports incomplete; no budget re-entry while Actuals pending; final formatting after resolution |
 | No Excel tool / no input tool | Explicit disclaimer acceptance in chat; manual formula layout; no claim of workbook mutation |
 | Existing report and README starting below row 1 + sheet-name collision | Unrelated content preserved; after sheet-name collision every later call uses resolved name; no rows frozen above row 30; README formula examples written as text (never `.formulas`); README appends below actual last used row |
+| Multi-value & unassigned dimension filter (`Sales, XAVI_NULL`) + non-OneWorld custom role | `B4:B6` retains comma-separated values and combined `XAVI_NULL` across formulas, report filter cells, and Drill Down; on non-OneWorld custom roles Subsidiary defaults to `"Company"`, Book defaults to `"Primary Accounting Book"`, and `BALANCECURRENCY` leaves currency blank |
 
 Also verify refusal stops the workflow, edits do not repeat the disclaimer, and a
 new report does require fresh acceptance. Compare results to source figures for the

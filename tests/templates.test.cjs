@@ -564,3 +564,20 @@ test('budget category/B13-B14 guards, self-contained subsidiary comparison, and 
   const readmeGuide = normalizeWs(read('readme-worksheet.md'));
   assert.ok(readmeGuide.includes('department/location/class/custom segments/fields filter caveat'));
 });
+
+test('2027-FRE-Q1-1 dimension multi-value, combined XAVI_NULL, and non-OneWorld notes stay aligned', () => {
+  const conv = read('_conventions.md');
+  const formulas = read('formulas.md');
+  for (const doc of [conv, formulas]) {
+    assert.ok(doc.includes('Sales, Marketing'));
+    assert.ok(doc.includes('Sales, XAVI_NULL'));
+    assert.ok(doc.includes('\\,'));
+    assert.ok(doc.includes('(Consolidated)'));
+  }
+  assert.ok(formulas.includes('Primary Accounting Book'));
+  assert.ok(formulas.includes("Currency conversion isn't"));
+  const manifest = JSON.parse(
+    fs.readFileSync(path.join(root, '../../.claude-plugin/plugin.json'), 'utf8')
+  );
+  assert.equal(manifest.version, '1.2.0');
+});
