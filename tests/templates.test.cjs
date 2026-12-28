@@ -575,10 +575,14 @@ test('dimension filters document multi-value, combined XAVI_NULL, non-OneWorld d
 
   const convFilters = conv.match(/Dimension filters \(`B4:B6`\)[\s\S]*?non-OneWorld notes\./);
   assert.ok(convFilters, 'Missing Dimension filters section in _conventions.md');
-  const formulaFilters = formulas.match(/- \*\*Dimension filters \(`B4:B6`\):\*\*[\s\S]*?(?=\n- \*\*)/);
+  const formulaFilters = formulas.match(/- \*\*Dimension filters \(`B4:B6`\):\*\*[\s\S]*?(?=\n- \*\*|$)/);
   assert.ok(formulaFilters, 'Missing Dimension filters bullet in formulas.md');
 
-  for (const section of [convFilters[0], formulaFilters[0]]) {
+  const convFiltersText = convFilters[0].replace(/\s+/g, ' ');
+  const formulaFiltersText = formulaFilters[0].replace(/\s+/g, ' ');
+  const formulasText = formulas.replace(/\s+/g, ' ');
+
+  for (const section of [convFiltersText, formulaFiltersText]) {
     assert.ok(section.includes('Sales, Marketing'));
     assert.ok(section.includes('Sales, XAVI_NULL'));
     assert.ok(section.includes('\\,'));
@@ -595,15 +599,15 @@ test('dimension filters document multi-value, combined XAVI_NULL, non-OneWorld d
     'RETAINEDEARNINGS',
     'AGING'
   ]) {
-    assert.ok(formulaFilters[0].includes(`\`${fn}\``), `Missing ${fn} in Dimension filters bullet`);
+    assert.ok(formulaFiltersText.includes(`\`${fn}\``), `Missing ${fn} in Dimension filters bullet`);
   }
   assert.ok(
-    formulaFilters[0].includes('Drill Down (on `BALANCE`, `BALANCECURRENCY`, and `TYPEBALANCE`)'),
+    formulaFiltersText.includes('Drill Down (on `BALANCE`, `BALANCECURRENCY`, and `TYPEBALANCE`)'),
     'Drill Down qualifier missing from Dimension filters bullet'
   );
 
-  assert.ok(formulas.includes('"Company"'));
-  assert.ok(formulas.includes('"Primary Accounting Book"'));
-  assert.ok(formulas.includes("Currency conversion isn't"));
+  assert.ok(formulasText.includes('"Company"'));
+  assert.ok(formulasText.includes('"Primary Accounting Book"'));
+  assert.ok(formulasText.includes("Currency conversion isn't"));
   assert.ok(formulas.includes('| `#N/A` |'));
 });
