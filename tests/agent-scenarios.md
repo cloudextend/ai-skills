@@ -1,7 +1,7 @@
 # Agent evaluation scenarios
 
 These scenarios require an actual supported host and connected XAVI account (add-in
-**1.13 or later**). Static checks do not establish that an agent will produce or
+**1.14 or later**). Static checks do not establish that an agent will produce or
 reconcile the expected workbook. Use a disposable workbook with known source figures.
 Record model/host/add-in versions, prompt, generated workbook, filters/book, observed
 results, and incomplete steps. Do not mark a scenario passed merely because an agent
@@ -23,7 +23,7 @@ describes the correct plan.
 | Delayed Actual/Budget resolution | Timeout reports incomplete; no budget re-entry while Actuals pending; final formatting after resolution |
 | No Excel tool / no input tool | Explicit disclaimer acceptance in chat; manual formula layout; no claim of workbook mutation |
 | Existing report and README starting below row 1 + sheet-name collision | Unrelated content preserved; after sheet-name collision every later call uses resolved name; no rows frozen above row 30; README formula examples written as text (never `.formulas`); README appends below actual last used row |
-| Multi-value & unassigned dimension filter (`Sales, XAVI_NULL`) + non-OneWorld custom role | `B4:B6` retains comma-separated values and combined `XAVI_NULL` across formulas, report filter cells, and Drill Down; on non-OneWorld custom roles Subsidiary defaults to `"Company"`, Book defaults to `"Primary Accounting Book"`, and `BALANCECURRENCY` leaves currency blank |
+| Multi-value & unassigned dimension filter (`Sales, XAVI_NULL`) + non-OneWorld custom role | `B4:B6` retains comma-separated values (including escaped commas `Sales\, East`, per-value ` (Consolidated)`, and combined `XAVI_NULL`) across formulas, report filter cells, and Drill Down; on non-OneWorld custom roles Subsidiary defaults to `"Company"`, Book defaults to `"Primary Accounting Book"`, and `BALANCECURRENCY` leaves currency blank (non-blank shows `#N/A` hover reason) |
 
 Also verify refusal stops the workflow, edits do not repeat the disclaimer, and a
 new report does require fresh acceptance. Compare results to source figures for the

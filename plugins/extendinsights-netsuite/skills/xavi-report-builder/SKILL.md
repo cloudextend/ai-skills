@@ -11,10 +11,10 @@ description: >
 
 # XAVI Report Builder
 
-Requires **XAVI add-in 1.13 or later** (check the bottom of the left Main Menu drawer
-in the XAVI task pane: `version: v1.13`). If `XAVI.AGING`, `fields`, `customSegment`,
-or `useSpecialAccount` errors on first use, first check the add-in version and reload
-the add-in.
+Requires **XAVI add-in 1.14 or later** (check the bottom of the left Main Menu drawer
+in the XAVI task pane: `version: v1.14`). If `XAVI.AGING`, multi-value / `XAVI_NULL`
+dimension filters, `fields`, `customSegment`, or `useSpecialAccount` error on first
+use, first check the add-in version and reload the add-in.
 
 Build an editable financial report with live XAVI formulas and a short explanation
 of how to update it. Claude builds reports directly by default; list built-in task

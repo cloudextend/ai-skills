@@ -565,19 +565,54 @@ test('budget category/B13-B14 guards, self-contained subsidiary comparison, and 
   assert.ok(readmeGuide.includes('department/location/class/custom segments/fields filter caveat'));
 });
 
-test('2027-FRE-Q1-1 dimension multi-value, combined XAVI_NULL, and non-OneWorld notes stay aligned', () => {
+test('dimension filters document multi-value, combined XAVI_NULL, non-OneWorld defaults, and 1.14+ prerequisite', () => {
+  const skill = fs.readFileSync(path.join(root, 'SKILL.md'), 'utf8');
   const conv = read('_conventions.md');
   const formulas = read('formulas.md');
-  for (const doc of [conv, formulas]) {
-    assert.ok(doc.includes('Sales, Marketing'));
-    assert.ok(doc.includes('Sales, XAVI_NULL'));
-    assert.ok(doc.includes('\\,'));
-    assert.ok(doc.includes('(Consolidated)'));
+
+  assert.ok(skill.includes('XAVI add-in 1.14 or later'));
+  assert.ok(formulas.includes('XAVI add-in 1.14 or later'));
+
+  const convFilters = conv.match(/Dimension filters \(`B4:B6`\)[\s\S]*?non-OneWorld notes\./);
+  assert.ok(convFilters, 'Missing Dimension filters section in _conventions.md');
+  const formulaFilters = formulas.match(/- \*\*Dimension filters \(`B4:B6`\):\*\*[\s\S]*?(?=\n- \*\*)/);
+  assert.ok(formulaFilters, 'Missing Dimension filters bullet in formulas.md');
+
+  for (const section of [convFilters[0], formulaFilters[0]]) {
+    assert.ok(section.includes('Sales, Marketing'));
+    assert.ok(section.includes('Sales, XAVI_NULL'));
+    assert.ok(section.includes('\\,'));
+    assert.ok(section.includes('(Consolidated)'));
+    assert.ok(section.includes('per value'));
   }
-  assert.ok(formulas.includes('Primary Accounting Book'));
+
+  for (const fn of [
+    'BALANCE',
+    'BALANCECURRENCY',
+    'TYPEBALANCE',
+    'BUDGET',
+    'NETINCOME',
+    'RETAINEDEARNINGS',
+    'AGING'
+  ]) {
+    assert.ok(formulaFilters[0].includes(`\`${fn}\``), `Missing ${fn} in Dimension filters bullet`);
+  }
+  assert.ok(
+    formulaFilters[0].includes('Drill Down (on `BALANCE`, `BALANCECURRENCY`, and `TYPEBALANCE`)'),
+    'Drill Down qualifier missing from Dimension filters bullet'
+  );
+
+  assert.ok(formulas.includes('"Company"'));
+  assert.ok(formulas.includes('"Primary Accounting Book"'));
   assert.ok(formulas.includes("Currency conversion isn't"));
+  assert.ok(formulas.includes('| `#N/A` |'));
+});
+
+test('plugin manifest declares valid semver >= 1.2.0', () => {
   const manifest = JSON.parse(
     fs.readFileSync(path.join(root, '../../.claude-plugin/plugin.json'), 'utf8')
   );
-  assert.equal(manifest.version, '1.2.0');
+  assert.match(manifest.version, /^\d+\.\d+\.\d+$/);
+  const [major, minor] = manifest.version.split('.').map(Number);
+  assert.ok(major > 1 || (major === 1 && minor >= 2), `Expected >= 1.2.0, got ${manifest.version}`);
 });

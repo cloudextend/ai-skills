@@ -37,12 +37,12 @@ Inputs:
 - `B14` = NetSuite fields filter (optional; reserved — omit from formulas unless requested)
 
 Only expose applicable inputs. Dimension filters (`B4:B6`) accept a single name or
-ID, or multiple comma-separated values (e.g. `Sales, Marketing`; escape a literal
-comma inside a name as `\,`), support ` (Consolidated)` per value to include
-children, and accept `XAVI_NULL` (`None` in the Filters pane) alone or combined with
-other values (e.g. `Sales, XAVI_NULL`) for unassigned transactions. For `B13`
-(Custom Segments) and `B14` (Fields), direct the user to populate the cell via the
-corresponding XAVI task pane screen and enable the per-sheet toggle.
+ID, or multiple comma-separated values (`Sales, Marketing`; escape a literal comma
+as `\,`), ` (Consolidated)` per value, and `XAVI_NULL` (`None` in the Filters pane)
+alone or combined (`Sales, XAVI_NULL`); see [formulas.md](formulas.md) for full
+filter and non-OneWorld notes. For `B13` (Custom Segments) and `B14` (Fields), direct
+the user to populate the cell via the corresponding XAVI task pane screen and enable
+the per-sheet toggle.
 
 When `B9` (FY start month) is not January, always ask whether fiscal years are named
 by their start year or end year before writing titles and column labels (e.g. does
