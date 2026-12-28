@@ -607,12 +607,3 @@ test('dimension filters document multi-value, combined XAVI_NULL, non-OneWorld d
   assert.ok(formulas.includes("Currency conversion isn't"));
   assert.ok(formulas.includes('| `#N/A` |'));
 });
-
-test('plugin manifest declares valid semver >= 1.2.0', () => {
-  const manifest = JSON.parse(
-    fs.readFileSync(path.join(root, '../../.claude-plugin/plugin.json'), 'utf8')
-  );
-  assert.match(manifest.version, /^\d+\.\d+\.\d+$/);
-  const [major, minor] = manifest.version.split('.').map(Number);
-  assert.ok(major > 1 || (major === 1 && minor >= 2), `Expected >= 1.2.0, got ${manifest.version}`);
-});

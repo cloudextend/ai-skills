@@ -45,6 +45,13 @@ test('plugin and marketplace manifests are valid JSON, omit displayName, match p
     assert.equal('displayName' in manifest, false, `plugin.json for ${entry.name} must not declare displayName`);
     assert.equal(typeof manifest.version, 'string', `plugin.json for ${entry.name} must declare string version`);
     assert.match(manifest.version, /^\d+\.\d+\.\d+$/, `plugin.json version for ${entry.name} must be semver`);
+    if (entry.name === 'extendinsights-netsuite') {
+      const [major, minor] = manifest.version.split('.').map(Number);
+      assert.ok(
+        major > 1 || (major === 1 && minor >= 2),
+        `extendinsights-netsuite version must be >= 1.2.0, got ${manifest.version}`,
+      );
+    }
     assert.equal(typeof manifest.description, 'string', `plugin.json for ${entry.name} must declare string description`);
     assert.ok(manifest.description.length > 0, `plugin.json description for ${entry.name} must be non-empty`);
 
