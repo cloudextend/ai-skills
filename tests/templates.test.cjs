@@ -584,12 +584,15 @@ test('dimension filters document multi-value, combined XAVI_NULL, non-OneWorld d
   const formulaFiltersText = normalizeWs(formulaFilters[0]);
   const formulasText = normalizeWs(formulas);
 
-  for (const section of [convFiltersText, formulaFiltersText]) {
-    assert.ok(section.includes('Sales, Marketing'));
-    assert.ok(section.includes('Sales, XAVI_NULL'));
-    assert.ok(section.includes('\\,'));
-    assert.ok(section.includes('(Consolidated)'));
-    assert.ok(section.includes('per value'));
+  for (const [file, section] of [
+    ['_conventions.md', convFiltersText],
+    ['formulas.md', formulaFiltersText]
+  ]) {
+    assert.ok(section.includes('Sales, Marketing'), `${file} missing multi-value filter example`);
+    assert.ok(section.includes('Sales, XAVI_NULL'), `${file} missing combined XAVI_NULL example`);
+    assert.ok(section.includes('\\,'), `${file} missing escaped-comma syntax`);
+    assert.ok(section.includes('(Consolidated)'), `${file} missing (Consolidated) syntax`);
+    assert.ok(section.includes('per value'), `${file} missing per-value Consolidated rule`);
   }
 
   assert.ok(formulaFiltersText.includes('10, 20'));

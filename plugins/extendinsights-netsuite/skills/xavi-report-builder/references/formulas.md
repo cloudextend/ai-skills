@@ -156,7 +156,7 @@ is **1.14 or later** (see top of this file) and reload the add-in.
 | `INV_SUB_CUR` | Verify subsidiary/currency pairing; do not treat returned zero as verified |
 | `TIMEOUT` | Report incomplete fetch; bounded retry after checking connectivity |
 | `#BUSY!` / transient `#CALC!` | Wait within the host's execution budget, then report pending |
-| `#VALUE!` | Re-enter once; if persistent, check add-in version (1.14+), signature arg order, input types, periods, and per-sheet Fields/Custom Segments toggle |
+| `#VALUE!` | Re-enter once; if persistent, check add-in version (`1.14+`), signature arg order, input types, periods, and per-sheet Fields/Custom Segments toggle |
 | `#N/A` | Hover the cell for XAVI's reason: check add-in version (`1.14+` for multi-value / `XAVI_NULL`), unrecognized dimension filter values, or `BALANCECURRENCY` currency on a non-OneWorld account (leave currency blank) |
 | Slow Balance Sheet load | Run **Preload Balance Sheet** under task pane **Performance Tools** |
 | Stale lookups / outdated periods or accounts | Run **Clear Local Cache** under task pane **Settings** |
