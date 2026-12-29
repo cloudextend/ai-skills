@@ -99,13 +99,14 @@ wants each subsidiary shown in its own base currency on one sheet (rather than o
 
 Seed `C31` first (or `D31` in multi-subsidiary mode) and confirm numeric resolution
 before bulk filling the entity list. If `XAVI.AGING` returns `#VALUE!` or `#NAME?`
-on first use, follow the 1.14+ version check and reload step in
-[formulas.md](formulas.md). Note that **Drill Down** works on `BALANCE`,
-`BALANCECURRENCY`, and `TYPEBALANCE` only — not `AGING`. Tie out each subsidiary /
-currency subgroup against NetSuite's A/R or A/P Aging report (or equivalent SuiteQL /
-Saved Search source) using the **exact same subsidiary, currency, filters, entity
-coverage, and cutoff**. When the report covers **all** open entities for a full
-accounting period, you can also run a **GL cross-check** against
+on first use, follow the version check (`1.14+` for this skill, or `1.13+` for
+`XAVI.AGING` alone) and reload step in [formulas.md](formulas.md). Note that **Drill
+Down** works on `BALANCE`, `BALANCECURRENCY`, and `TYPEBALANCE` only — not `AGING`.
+Tie out each subsidiary / currency subgroup against NetSuite's A/R or A/P Aging
+report (or equivalent SuiteQL / Saved Search source) using the **exact same
+subsidiary, currency, filters, entity coverage, and cutoff**. When the report covers
+**all** open entities for a full accounting period, you can also run a **GL
+cross-check** against
 `=XAVI.TYPEBALANCE("AcctRec",,$E$16,$B$3,$B$4,$B$5,$B$6,$B$8)` (or `"AcctPay"` for
 AP; per subsidiary in multi-subsidiary mode) via helper cell `$E$16` — never pass
 `"today"`, raw ISO text, or an inline `TODAY()` expression directly into

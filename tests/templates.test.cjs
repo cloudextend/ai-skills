@@ -566,21 +566,23 @@ test('budget category/B13-B14 guards, self-contained subsidiary comparison, and 
 });
 
 test('dimension filters document multi-value, combined XAVI_NULL, non-OneWorld defaults, and 1.14+ prerequisite', () => {
-  const skill = fs.readFileSync(path.join(root, 'SKILL.md'), 'utf8');
+  const skill = readSkill();
   const conv = read('_conventions.md');
   const formulas = read('formulas.md');
+  const aging = read('templates-aging.md');
 
   assert.ok(skill.includes('XAVI add-in 1.14 or later'));
   assert.ok(formulas.includes('XAVI add-in 1.14 or later'));
+  assert.ok(aging.includes('XAVI add-in 1.14 or later'));
 
-  const convFilters = conv.match(/Dimension filters \(`B4:B6`\)[\s\S]*?non-OneWorld notes\./);
+  const convFilters = conv.match(/Dimension filters \(`B4:B6`\)[\s\S]*?(?=\r?\n\r?\n|\r?\n## |$)/);
   assert.ok(convFilters, 'Missing Dimension filters section in _conventions.md');
-  const formulaFilters = formulas.match(/- \*\*Dimension filters \(`B4:B6`\):\*\*[\s\S]*?(?=\n- \*\*|$)/);
+  const formulaFilters = formulas.match(/- \*\*Dimension filters \(`B4:B6`\):\*\*[\s\S]*?(?=\r?\n- \*\*|$)/);
   assert.ok(formulaFilters, 'Missing Dimension filters bullet in formulas.md');
 
-  const convFiltersText = convFilters[0].replace(/\s+/g, ' ');
-  const formulaFiltersText = formulaFilters[0].replace(/\s+/g, ' ');
-  const formulasText = formulas.replace(/\s+/g, ' ');
+  const convFiltersText = normalizeWs(convFilters[0]);
+  const formulaFiltersText = normalizeWs(formulaFilters[0]);
+  const formulasText = normalizeWs(formulas);
 
   for (const section of [convFiltersText, formulaFiltersText]) {
     assert.ok(section.includes('Sales, Marketing'));
@@ -589,6 +591,11 @@ test('dimension filters document multi-value, combined XAVI_NULL, non-OneWorld d
     assert.ok(section.includes('(Consolidated)'));
     assert.ok(section.includes('per value'));
   }
+
+  assert.ok(formulaFiltersText.includes('10, 20'));
+  assert.ok(formulaFiltersText.includes('report filter cells'));
+  assert.ok(formulaFiltersText.includes('OR-match'));
+  assert.ok(formulaFiltersText.includes('AND-match'));
 
   for (const fn of [
     'BALANCE',
@@ -608,6 +615,8 @@ test('dimension filters document multi-value, combined XAVI_NULL, non-OneWorld d
 
   assert.ok(formulasText.includes('"Company"'));
   assert.ok(formulasText.includes('"Primary Accounting Book"'));
-  assert.ok(formulasText.includes("Currency conversion isn't"));
+  assert.ok(
+    formulasText.includes('"XAVI: Currency conversion isn\'t available for this account. Leave Currency blank."')
+  );
   assert.ok(formulas.includes('| `#N/A` |'));
 });

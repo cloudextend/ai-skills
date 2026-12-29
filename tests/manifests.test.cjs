@@ -4,6 +4,18 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const repoRoot = path.resolve(__dirname, '..');
+const MIN_PLUGIN_VERSIONS = {
+  'extendinsights-netsuite': '1.2.0',
+};
+
+function compareSemver(actual, minimum) {
+  const a = actual.split('.').map(Number);
+  const b = minimum.split('.').map(Number);
+  for (let i = 0; i < 3; i += 1) {
+    if (a[i] !== b[i]) return a[i] - b[i];
+  }
+  return 0;
+}
 
 test('plugin and marketplace manifests are valid JSON, omit displayName, match plugins/, and resolve skills', () => {
   const marketplacePath = path.join(repoRoot, '.claude-plugin', 'marketplace.json');
@@ -45,11 +57,11 @@ test('plugin and marketplace manifests are valid JSON, omit displayName, match p
     assert.equal('displayName' in manifest, false, `plugin.json for ${entry.name} must not declare displayName`);
     assert.equal(typeof manifest.version, 'string', `plugin.json for ${entry.name} must declare string version`);
     assert.match(manifest.version, /^\d+\.\d+\.\d+$/, `plugin.json version for ${entry.name} must be semver`);
-    if (entry.name === 'extendinsights-netsuite') {
-      const [major, minor] = manifest.version.split('.').map(Number);
+    const minVersion = MIN_PLUGIN_VERSIONS[entry.name];
+    if (minVersion) {
       assert.ok(
-        major > 1 || (major === 1 && minor >= 2),
-        `extendinsights-netsuite version must be >= 1.2.0, got ${manifest.version}`,
+        compareSemver(manifest.version, minVersion) >= 0,
+        `${entry.name} version must be >= ${minVersion}, got ${manifest.version}`,
       );
     }
     assert.equal(typeof manifest.description, 'string', `plugin.json for ${entry.name} must declare string description`);
@@ -83,6 +95,10 @@ test('plugin and marketplace manifests are valid JSON, omit displayName, match p
       const rawDesc = (descMatch[1] ?? descMatch[2]).trim().replace(/^['"]|['"]$/g, '').trim();
       assert.ok(rawDesc.length > 0, `frontmatter description must be non-empty in ${skillMdPath}`);
     }
+  }
+
+  for (const pluginName of Object.keys(MIN_PLUGIN_VERSIONS)) {
+    assert.ok(seenNames.has(pluginName), `expected plugin ${pluginName} in marketplace.json`);
   }
 
   const pluginsRoot = path.join(repoRoot, 'plugins');
