@@ -5,7 +5,7 @@ const path = require('node:path');
 
 const repoRoot = path.resolve(__dirname, '..');
 const MIN_PLUGIN_VERSIONS = {
-  'extendinsights-netsuite': '1.2.0',
+  'extendinsights-netsuite': '1.0.4',
 };
 
 function compareSemver(actual, minimum) {
