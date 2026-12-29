@@ -292,7 +292,6 @@ const FORMULA_SPECS = {
 };
 
 test('every formula call and signature across references matches v1.13 argument order', () => {
-
   const refDir = path.join(root, 'references');
   const files = fs.readdirSync(refDir).filter(file => file.endsWith('.md'));
   const formulaNames = Object.keys(FORMULA_SPECS);
@@ -574,11 +573,11 @@ test('dimension filters document multi-value, combined XAVI_NULL, non-OneWorld d
   const scenariosText = normalizeWs(fs.readFileSync(path.join(__dirname, 'agent-scenarios.md'), 'utf8'));
   const formulasText = normalizeWs(formulas);
 
-  assert.ok(skillText.includes('XAVI add-in 1.14 or later'));
-  assert.ok(formulasText.includes('XAVI add-in 1.14 or later'));
-  assert.ok(agingText.includes('XAVI add-in 1.14 or later'));
-  assert.ok(agingText.includes('`1.13+` for `XAVI.AGING` alone'));
-  assert.ok(scenariosText.includes('**1.14 or later**'));
+  assert.ok(skillText.includes('XAVI add-in 1.14 or later'), 'SKILL.md missing 1.14+ prerequisite');
+  assert.ok(formulasText.includes('XAVI add-in 1.14 or later'), 'formulas.md missing 1.14+ prerequisite');
+  assert.ok(agingText.includes('XAVI add-in 1.14 or later'), 'templates-aging.md missing 1.14+ prerequisite');
+  assert.ok(agingText.includes('`1.13+` for `XAVI.AGING` alone'), 'templates-aging.md missing 1.13+ AGING qualifier');
+  assert.ok(scenariosText.includes('**1.14 or later**'), 'tests/agent-scenarios.md missing 1.14+ prerequisite');
 
   const convFilters = conv.match(/Dimension filters \(`B4:B6`\)[\s\S]*?(?=\r?\n\r?\n|\r?\n## |$)/);
   assert.ok(convFilters, 'Missing Dimension filters section in _conventions.md');
@@ -600,10 +599,10 @@ test('dimension filters document multi-value, combined XAVI_NULL, non-OneWorld d
     assert.ok(section.includes('per value'), `${file} missing per-value Consolidated rule`);
   }
 
-  assert.ok(formulaFiltersText.includes('10, 20'));
-  assert.ok(formulaFiltersText.includes('report filter cells'));
-  assert.ok(formulaFiltersText.includes('OR-match'));
-  assert.ok(formulaFiltersText.includes('AND-match'));
+  assert.ok(formulaFiltersText.includes('10, 20'), 'formulas.md missing multi-ID filter example');
+  assert.ok(formulaFiltersText.includes('report filter cells'), 'formulas.md missing report filter cells support');
+  assert.ok(formulaFiltersText.includes('OR-match'), 'formulas.md missing within-dimension OR-match rule');
+  assert.ok(formulaFiltersText.includes('AND-match'), 'formulas.md missing cross-dimension AND-match rule');
 
   const dimensionFilteredFormulas = Object.keys(FORMULA_SPECS).filter(fn => fn !== 'CTA');
   for (const fn of dimensionFilteredFormulas) {
@@ -619,17 +618,18 @@ test('dimension filters document multi-value, combined XAVI_NULL, non-OneWorld d
     'Drill Down qualifier missing from Dimension filters bullet'
   );
 
-  assert.ok(formulasText.includes('"Company"'));
-  assert.ok(formulasText.includes('"Primary Accounting Book"'));
+  assert.ok(formulasText.includes('"Company"'), 'formulas.md missing non-OneWorld Subsidiary default');
+  assert.ok(formulasText.includes('"Primary Accounting Book"'), 'formulas.md missing non-OneWorld Book default');
   assert.ok(
-    formulasText.includes('"XAVI: Currency conversion isn\'t available for this account. Leave Currency blank."')
+    formulasText.includes('"XAVI: Currency conversion isn\'t available for this account. Leave Currency blank."'),
+    'formulas.md missing non-OneWorld BALANCECURRENCY #N/A message'
   );
 
   const naRow = formulas.match(/^\| `#N\/A` \|[^\r\n]+$/m);
   assert.ok(naRow, 'Missing #N/A row in formulas.md troubleshooting table');
   const naRowText = normalizeWs(naRow[0]);
-  assert.ok(naRowText.includes('`1.14+`'));
-  assert.ok(naRowText.includes('unrecognized dimension filter values'));
-  assert.ok(naRowText.includes('`BALANCECURRENCY`'));
-  assert.ok(naRowText.includes('leave currency blank'));
+  assert.ok(naRowText.includes('`1.14+`'), '#N/A row missing 1.14+ version check');
+  assert.ok(naRowText.includes('unrecognized dimension filter values'), '#N/A row missing unrecognized dimension filter guidance');
+  assert.ok(naRowText.includes('`BALANCECURRENCY`'), '#N/A row missing BALANCECURRENCY mention');
+  assert.ok(naRowText.includes('leave currency blank'), '#N/A row missing leave currency blank guidance');
 });
