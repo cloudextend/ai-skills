@@ -100,9 +100,9 @@ editing:
    filters are active).
 
 **Map legacy arguments by meaning (column-A label), never by cell address.** v1.0.2
-cell addresses collide with v1.0.3 (for example, v1.0.2 Dashboard used `B7` for
+cell addresses collide with v1.0.3+ (for example, v1.0.2 Dashboard used `B7` for
 `FY Start Month` and `B8` for `Last Closed`, and Trial Balance used `B7`/`B8` for
-`P&L To`/`P&L From`, whereas v1.0.3 uses `B7` for Budget Category and `B8` for
+`P&L To`/`P&L From`, whereas v1.0.3+ uses `B7` for Budget Category and `B8` for
 Accounting Book). Inspect the label of every referenced cell first, leave the
 accounting-book argument empty (Primary Book) when no Accounting Book control exists,
 and leave unknown or ambiguous mappings unchanged pending user clarification:

@@ -217,80 +217,81 @@ test('balance-sheet includes UnbilledRec and equity formulas match per-formula a
   assert.equal(lines[3], 'C57: =XAVI.CTA($E$13,$B$3,$B$8)');
 });
 
-test('every formula call and signature across references matches v1.13 argument order', () => {
-  const FORMULA_SPECS = {
-    NETINCOME: {
-      signature: 'fromPeriod,toPeriod,[subsidiary],[accountingBook],[class],[department],[location],[customSegment],[fields]',
-      minCalls: 1,
-      checkCall: (name, args, normalized, raw) => {
-        assert.ok(args.length >= 7 && args.length <= 9, `${name}: NETINCOME arg count ${args.length}`);
-        const expectedSub = name === 'templates-dashboard.md' && normalized[2] === 'C30' ? 'C30' : 'B3';
-        assert.equal(normalized.slice(2, 7).join(','), `${expectedSub},B8,B6,B4,B5`, `${name}: ${raw}`);
-      }
-    },
-    RETAINEDEARNINGS: {
-      signature: 'period,[subsidiary],[accountingBook],[class],[department],[location],[customSegment],[fields]',
-      minCalls: 1,
-      checkCall: (name, args, normalized, raw) => {
-        assert.ok(args.length >= 6 && args.length <= 8, `${name}: RETAINEDEARNINGS arg count ${args.length}`);
-        assert.equal(normalized.slice(1, 6).join(','), 'B3,B8,B6,B4,B5', `${name}: ${raw}`);
-      }
-    },
-    CTA: {
-      signature: 'period,[subsidiary],[accountingBook]',
-      minCalls: 1,
-      checkCall: (name, args, normalized, raw) => {
-        assert.ok(args.length >= 1 && args.length <= 3, `${name}: CTA arg count ${args.length}`);
-        if (args.length >= 2) assert.equal(normalized[1], 'B3', `${name}: ${raw}`);
-        if (args.length === 3) assert.equal(normalized[2], 'B8', `${name}: ${raw}`);
-      }
-    },
-    BUDGET: {
-      signature: 'account,fromPeriod,toPeriod,[subsidiary],[department],[location],[class],[accountingBook],[budgetCategory]',
-      minCalls: 1,
-      checkCall: (name, args, normalized, raw) => {
-        assert.equal(args.length, 9, `${name}: BUDGET arg count ${args.length}`);
-        assert.equal(normalized.slice(3, 9).join(','), 'B3,B4,B5,B6,B8,B7', `${name}: ${raw}`);
-      }
-    },
-    AGING: {
-      signature: 'type,entity,bucket,[asOfDate],[ageAsOf],[agingBasis],[subsidiary],[department],[location],[class],[accountingBook],[customSegment],[fields]',
-      minCalls: 1,
-      checkCall: (name, args, normalized, raw) => {
-        assert.ok(args.length >= 11 && args.length <= 13, `${name}: AGING arg count ${args.length}`);
-        const expectedSub = name === 'templates-aging.md' && (normalized[6] === 'C31' || normalized[6] === '{subRef}')
-          ? normalized[6]
-          : 'B3';
-        assert.equal(normalized.slice(6, 11).join(','), `${expectedSub},B4,B5,B6,B8`, `${name}: ${raw}`);
-      }
-    },
-    TYPEBALANCE: {
-      signature: 'accountType,fromPeriod,toPeriod,[subsidiary],[department],[location],[class],[accountingBook],[useSpecialAccount],[customSegment],[fields]',
-      minCalls: 1,
-      checkCall: (name, args, normalized, raw) => {
-        assert.ok(args.length >= 8 && args.length <= 11, `${name}: TYPEBALANCE arg count ${args.length}`);
-        const expectedSub = name === 'templates-dashboard.md' && normalized[3] === 'C30' ? 'C30' : 'B3';
-        assert.equal(normalized.slice(3, 8).join(','), `${expectedSub},B4,B5,B6,B8`, `${name}: ${raw}`);
-      }
-    },
-    BALANCE: {
-      signature: 'account,fromPeriod,toPeriod,[subsidiary],[department],[location],[class],[accountingBook],[customSegment],[fields]',
-      minCalls: 1,
-      checkCall: (name, args, normalized, raw) => {
-        assert.ok(args.length >= 8 && args.length <= 10, `${name}: BALANCE arg count ${args.length}`);
-        assert.equal(normalized.slice(3, 8).join(','), 'B3,B4,B5,B6,B8', `${name}: ${raw}`);
-      }
-    },
-    BALANCECURRENCY: {
-      signature: 'account,fromPeriod,toPeriod,[subsidiary],[currency],[department],[location],[class],[accountingBook],[customSegment],[fields]',
-      minCalls: 0,
-      checkCall: (name, args, normalized, raw) => {
-        assert.ok(args.length >= 9 && args.length <= 11, `${name}: BALANCECURRENCY arg count ${args.length}`);
-        assert.equal(normalized[3], 'B3', `${name}: ${raw}`);
-        assert.equal(normalized.slice(5, 9).join(','), 'B4,B5,B6,B8', `${name}: ${raw}`);
-      }
+const FORMULA_SPECS = {
+  NETINCOME: {
+    signature: 'fromPeriod,toPeriod,[subsidiary],[accountingBook],[class],[department],[location],[customSegment],[fields]',
+    minCalls: 1,
+    checkCall: (name, args, normalized, raw) => {
+      assert.ok(args.length >= 7 && args.length <= 9, `${name}: NETINCOME arg count ${args.length}`);
+      const expectedSub = name === 'templates-dashboard.md' && normalized[2] === 'C30' ? 'C30' : 'B3';
+      assert.equal(normalized.slice(2, 7).join(','), `${expectedSub},B8,B6,B4,B5`, `${name}: ${raw}`);
     }
-  };
+  },
+  RETAINEDEARNINGS: {
+    signature: 'period,[subsidiary],[accountingBook],[class],[department],[location],[customSegment],[fields]',
+    minCalls: 1,
+    checkCall: (name, args, normalized, raw) => {
+      assert.ok(args.length >= 6 && args.length <= 8, `${name}: RETAINEDEARNINGS arg count ${args.length}`);
+      assert.equal(normalized.slice(1, 6).join(','), 'B3,B8,B6,B4,B5', `${name}: ${raw}`);
+    }
+  },
+  CTA: {
+    signature: 'period,[subsidiary],[accountingBook]',
+    minCalls: 1,
+    checkCall: (name, args, normalized, raw) => {
+      assert.ok(args.length >= 1 && args.length <= 3, `${name}: CTA arg count ${args.length}`);
+      if (args.length >= 2) assert.equal(normalized[1], 'B3', `${name}: ${raw}`);
+      if (args.length === 3) assert.equal(normalized[2], 'B8', `${name}: ${raw}`);
+    }
+  },
+  BUDGET: {
+    signature: 'account,fromPeriod,toPeriod,[subsidiary],[department],[location],[class],[accountingBook],[budgetCategory]',
+    minCalls: 1,
+    checkCall: (name, args, normalized, raw) => {
+      assert.equal(args.length, 9, `${name}: BUDGET arg count ${args.length}`);
+      assert.equal(normalized.slice(3, 9).join(','), 'B3,B4,B5,B6,B8,B7', `${name}: ${raw}`);
+    }
+  },
+  AGING: {
+    signature: 'type,entity,bucket,[asOfDate],[ageAsOf],[agingBasis],[subsidiary],[department],[location],[class],[accountingBook],[customSegment],[fields]',
+    minCalls: 1,
+    checkCall: (name, args, normalized, raw) => {
+      assert.ok(args.length >= 11 && args.length <= 13, `${name}: AGING arg count ${args.length}`);
+      const expectedSub = name === 'templates-aging.md' && (normalized[6] === 'C31' || normalized[6] === '{subRef}')
+        ? normalized[6]
+        : 'B3';
+      assert.equal(normalized.slice(6, 11).join(','), `${expectedSub},B4,B5,B6,B8`, `${name}: ${raw}`);
+    }
+  },
+  TYPEBALANCE: {
+    signature: 'accountType,fromPeriod,toPeriod,[subsidiary],[department],[location],[class],[accountingBook],[useSpecialAccount],[customSegment],[fields]',
+    minCalls: 1,
+    checkCall: (name, args, normalized, raw) => {
+      assert.ok(args.length >= 8 && args.length <= 11, `${name}: TYPEBALANCE arg count ${args.length}`);
+      const expectedSub = name === 'templates-dashboard.md' && normalized[3] === 'C30' ? 'C30' : 'B3';
+      assert.equal(normalized.slice(3, 8).join(','), `${expectedSub},B4,B5,B6,B8`, `${name}: ${raw}`);
+    }
+  },
+  BALANCE: {
+    signature: 'account,fromPeriod,toPeriod,[subsidiary],[department],[location],[class],[accountingBook],[customSegment],[fields]',
+    minCalls: 1,
+    checkCall: (name, args, normalized, raw) => {
+      assert.ok(args.length >= 8 && args.length <= 10, `${name}: BALANCE arg count ${args.length}`);
+      assert.equal(normalized.slice(3, 8).join(','), 'B3,B4,B5,B6,B8', `${name}: ${raw}`);
+    }
+  },
+  BALANCECURRENCY: {
+    signature: 'account,fromPeriod,toPeriod,[subsidiary],[currency],[department],[location],[class],[accountingBook],[customSegment],[fields]',
+    minCalls: 0,
+    checkCall: (name, args, normalized, raw) => {
+      assert.ok(args.length >= 9 && args.length <= 11, `${name}: BALANCECURRENCY arg count ${args.length}`);
+      assert.equal(normalized[3], 'B3', `${name}: ${raw}`);
+      assert.equal(normalized.slice(5, 9).join(','), 'B4,B5,B6,B8', `${name}: ${raw}`);
+    }
+  }
+};
+
+test('every formula call and signature across references matches v1.13 argument order', () => {
 
   const refDir = path.join(root, 'references');
   const files = fs.readdirSync(refDir).filter(file => file.endsWith('.md'));
@@ -566,23 +567,26 @@ test('budget category/B13-B14 guards, self-contained subsidiary comparison, and 
 });
 
 test('dimension filters document multi-value, combined XAVI_NULL, non-OneWorld defaults, and 1.14+ prerequisite', () => {
-  const skill = readSkill();
+  const skillText = normalizeWs(readSkill());
   const conv = read('_conventions.md');
   const formulas = read('formulas.md');
-  const aging = read('templates-aging.md');
+  const agingText = normalizeWs(read('templates-aging.md'));
+  const scenariosText = normalizeWs(fs.readFileSync(path.join(__dirname, 'agent-scenarios.md'), 'utf8'));
+  const formulasText = normalizeWs(formulas);
 
-  assert.ok(skill.includes('XAVI add-in 1.14 or later'));
-  assert.ok(formulas.includes('XAVI add-in 1.14 or later'));
-  assert.ok(aging.includes('XAVI add-in 1.14 or later'));
+  assert.ok(skillText.includes('XAVI add-in 1.14 or later'));
+  assert.ok(formulasText.includes('XAVI add-in 1.14 or later'));
+  assert.ok(agingText.includes('XAVI add-in 1.14 or later'));
+  assert.ok(agingText.includes('`1.13+` for `XAVI.AGING` alone'));
+  assert.ok(scenariosText.includes('**1.14 or later**'));
 
   const convFilters = conv.match(/Dimension filters \(`B4:B6`\)[\s\S]*?(?=\r?\n\r?\n|\r?\n## |$)/);
   assert.ok(convFilters, 'Missing Dimension filters section in _conventions.md');
-  const formulaFilters = formulas.match(/- \*\*Dimension filters \(`B4:B6`\):\*\*[\s\S]*?(?=\r?\n- \*\*|$)/);
+  const formulaFilters = formulas.match(/- \*\*Dimension filters \(`B4:B6`\):\*\*[\s\S]*?(?=\r?\n- \*\*|\r?\n\r?\n|\r?\n## |$)/);
   assert.ok(formulaFilters, 'Missing Dimension filters bullet in formulas.md');
 
   const convFiltersText = normalizeWs(convFilters[0]);
   const formulaFiltersText = normalizeWs(formulaFilters[0]);
-  const formulasText = normalizeWs(formulas);
 
   for (const [file, section] of [
     ['_conventions.md', convFiltersText],
@@ -590,6 +594,7 @@ test('dimension filters document multi-value, combined XAVI_NULL, non-OneWorld d
   ]) {
     assert.ok(section.includes('Sales, Marketing'), `${file} missing multi-value filter example`);
     assert.ok(section.includes('Sales, XAVI_NULL'), `${file} missing combined XAVI_NULL example`);
+    assert.ok(section.includes('`None` in the Filters pane'), `${file} missing None Filters-pane label`);
     assert.ok(section.includes('\\,'), `${file} missing escaped-comma syntax`);
     assert.ok(section.includes('(Consolidated)'), `${file} missing (Consolidated) syntax`);
     assert.ok(section.includes('per value'), `${file} missing per-value Consolidated rule`);
@@ -600,19 +605,17 @@ test('dimension filters document multi-value, combined XAVI_NULL, non-OneWorld d
   assert.ok(formulaFiltersText.includes('OR-match'));
   assert.ok(formulaFiltersText.includes('AND-match'));
 
-  for (const fn of [
-    'BALANCE',
-    'BALANCECURRENCY',
-    'TYPEBALANCE',
-    'BUDGET',
-    'NETINCOME',
-    'RETAINEDEARNINGS',
-    'AGING'
-  ]) {
+  const dimensionFilteredFormulas = Object.keys(FORMULA_SPECS).filter(fn => fn !== 'CTA');
+  for (const fn of dimensionFilteredFormulas) {
     assert.ok(formulaFiltersText.includes(`\`${fn}\``), `Missing ${fn} in Dimension filters bullet`);
   }
+  assert.equal(
+    formulaFiltersText.includes('`CTA`'),
+    false,
+    'CTA does not accept B4:B6 dimension filters and must not appear in Dimension filters bullet'
+  );
   assert.ok(
-    formulaFiltersText.includes('Drill Down (on `BALANCE`, `BALANCECURRENCY`, and `TYPEBALANCE`)'),
+    formulaFiltersText.includes('Drill Down (on `BALANCE`, `BALANCECURRENCY`, and `TYPEBALANCE` only — not `AGING`)'),
     'Drill Down qualifier missing from Dimension filters bullet'
   );
 
@@ -621,5 +624,12 @@ test('dimension filters document multi-value, combined XAVI_NULL, non-OneWorld d
   assert.ok(
     formulasText.includes('"XAVI: Currency conversion isn\'t available for this account. Leave Currency blank."')
   );
-  assert.ok(formulas.includes('| `#N/A` |'));
+
+  const naRow = formulas.match(/^\| `#N\/A` \|[^\r\n]+$/m);
+  assert.ok(naRow, 'Missing #N/A row in formulas.md troubleshooting table');
+  const naRowText = normalizeWs(naRow[0]);
+  assert.ok(naRowText.includes('`1.14+`'));
+  assert.ok(naRowText.includes('unrecognized dimension filter values'));
+  assert.ok(naRowText.includes('`BALANCECURRENCY`'));
+  assert.ok(naRowText.includes('leave currency blank'));
 });

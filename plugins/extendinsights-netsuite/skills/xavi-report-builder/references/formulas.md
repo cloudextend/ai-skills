@@ -62,8 +62,9 @@ unless Custom Segments or Fields filtering was requested):
   or combined with other values (e.g. `Sales, XAVI_NULL`) for transactions with no
   value in that dimension. Supported across `BALANCE`, `BALANCECURRENCY`,
   `TYPEBALANCE`, `BUDGET`, `NETINCOME`, `RETAINEDEARNINGS`, `AGING`, report filter
-  cells, and Drill Down (on `BALANCE`, `BALANCECURRENCY`, and `TYPEBALANCE`). Values
-  within one dimension OR-match; filters across dimensions AND-match.
+  cells, and Drill Down (on `BALANCE`, `BALANCECURRENCY`, and `TYPEBALANCE` only —
+  not `AGING`). Values within one dimension OR-match; filters across dimensions
+  AND-match.
 - **Non-OneWorld currency conversion (`BALANCECURRENCY`):** On non-OneWorld
   accounts, leave `currency` blank. Passing a non-base currency (or any currency
   with a custom role) returns `#N/A` with `"XAVI: Currency conversion isn't
