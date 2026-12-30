@@ -4,6 +4,21 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const repoRoot = path.resolve(__dirname, '..');
+const SEMVER_RE = /^\d+\.\d+\.\d+$/;
+const MIN_PLUGIN_VERSIONS = {
+  'extendinsights-netsuite': '1.0.4',
+};
+
+function compareSemver(left, right) {
+  assert.match(left, SEMVER_RE, `Invalid semver: ${left}`);
+  assert.match(right, SEMVER_RE, `Invalid semver: ${right}`);
+  const a = left.split('.').map(Number);
+  const b = right.split('.').map(Number);
+  for (let i = 0; i < 3; i += 1) {
+    if (a[i] !== b[i]) return a[i] - b[i];
+  }
+  return 0;
+}
 
 test('plugin and marketplace manifests are valid JSON, omit displayName, match plugins/, and resolve skills', () => {
   const marketplacePath = path.join(repoRoot, '.claude-plugin', 'marketplace.json');
@@ -44,7 +59,14 @@ test('plugin and marketplace manifests are valid JSON, omit displayName, match p
     assert.equal(manifest.name, entry.name, 'plugin.json name must match marketplace.json');
     assert.equal('displayName' in manifest, false, `plugin.json for ${entry.name} must not declare displayName`);
     assert.equal(typeof manifest.version, 'string', `plugin.json for ${entry.name} must declare string version`);
-    assert.match(manifest.version, /^\d+\.\d+\.\d+$/, `plugin.json version for ${entry.name} must be semver`);
+    assert.match(manifest.version, SEMVER_RE, `plugin.json version for ${entry.name} must be semver`);
+    if (Object.hasOwn(MIN_PLUGIN_VERSIONS, entry.name)) {
+      const minVersion = MIN_PLUGIN_VERSIONS[entry.name];
+      assert.ok(
+        compareSemver(manifest.version, minVersion) >= 0,
+        `${entry.name} version must be >= ${minVersion}, got ${manifest.version}`,
+      );
+    }
     assert.equal(typeof manifest.description, 'string', `plugin.json for ${entry.name} must declare string description`);
     assert.ok(manifest.description.length > 0, `plugin.json description for ${entry.name} must be non-empty`);
 
@@ -76,6 +98,10 @@ test('plugin and marketplace manifests are valid JSON, omit displayName, match p
       const rawDesc = (descMatch[1] ?? descMatch[2]).trim().replace(/^['"]|['"]$/g, '').trim();
       assert.ok(rawDesc.length > 0, `frontmatter description must be non-empty in ${skillMdPath}`);
     }
+  }
+
+  for (const pluginName of Object.keys(MIN_PLUGIN_VERSIONS)) {
+    assert.ok(seenNames.has(pluginName), `expected plugin ${pluginName} in marketplace.json`);
   }
 
   const pluginsRoot = path.join(repoRoot, 'plugins');

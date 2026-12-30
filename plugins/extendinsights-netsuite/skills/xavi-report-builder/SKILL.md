@@ -11,10 +11,10 @@ description: >
 
 # XAVI Report Builder
 
-Requires **XAVI add-in 1.13 or later** (check the bottom of the left Main Menu drawer
-in the XAVI task pane: `version: v1.13`). If `XAVI.AGING`, `fields`, `customSegment`,
-or `useSpecialAccount` errors on first use, first check the add-in version and reload
-the add-in.
+Requires **XAVI add-in 1.14 or later** (check the bottom of the left Main Menu drawer
+in the XAVI task pane: `version: v1.14`). If `XAVI.AGING`, multi-value / `XAVI_NULL`
+dimension filters, `fields`, `customSegment`, or `useSpecialAccount` error on first
+use, first check the add-in version and reload the add-in.
 
 Build an editable financial report with live XAVI formulas and a short explanation
 of how to update it. Claude builds reports directly by default; list built-in task
@@ -100,9 +100,9 @@ editing:
    filters are active).
 
 **Map legacy arguments by meaning (column-A label), never by cell address.** v1.0.2
-cell addresses collide with v1.0.3 (for example, v1.0.2 Dashboard used `B7` for
+cell addresses collide with v1.0.3+ (for example, v1.0.2 Dashboard used `B7` for
 `FY Start Month` and `B8` for `Last Closed`, and Trial Balance used `B7`/`B8` for
-`P&L To`/`P&L From`, whereas v1.0.3 uses `B7` for Budget Category and `B8` for
+`P&L To`/`P&L From`, whereas v1.0.3+ uses `B7` for Budget Category and `B8` for
 Accounting Book). Inspect the label of every referenced cell first, leave the
 accounting-book argument empty (Primary Book) when no Accounting Book control exists,
 and leave unknown or ambiguous mappings unchanged pending user clarification:
