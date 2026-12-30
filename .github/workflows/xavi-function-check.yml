@@ -1,0 +1,86 @@
+# Fails when a XAVI.* function name referenced by the skill content (plugins/**/*.md) is
+# missing from the FRE runtime manifest `etc/xlnf/src/functions.json` in
+# cloudextend/client-apps, so the skill cannot drift from the runtime unnoticed (XLAN-12022).
+#
+# Requires the repository secret CLIENT_APPS_READ_TOKEN — a fine-grained PAT with read-only
+# "Contents" permission on cloudextend/client-apps (private), provisioned by DevOps.
+# See README.md → "CI: XAVI function-name check".
+#
+# This repository is public, so the checker runs in --ci mode: it reports only the COUNT of
+# runtime functions the skill never references, never their names (the manifest is private).
+# Names that are already in the public skill (drift, allowlisted exceptions) are still listed.
+name: XAVI function check
+
+on:
+  pull_request:
+  push:
+    # release/**: lets a maintainer push a fork's release revision to a branch inside this
+    # repository and get a run with the secret before merging. That run executes the pushed
+    # revision's workflow files and scripts with the secret, so it is reserved for a revision
+    # the maintainer has reviewed in full; the default for fork revisions is a local run of
+    # this repository's checker (README → "Fork pull requests").
+    branches: [main, 'release/**']
+  # Weekly, so a runtime-only change (function renamed or removed in client-apps with no
+  # commit here) is still caught. Mondays 06:00 UTC.
+  schedule:
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Skill function names vs FRE runtime
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CLIENT_APPS_REPO: cloudextend/client-apps
+      FUNCTIONS_PATH: etc/xlnf/src/functions.json
+    steps:
+      - name: Check out ai-skills
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0 (node24)
+
+      - name: Set up Node 24
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0 (node24)
+        with:
+          node-version: '24'
+
+      # Needs no secret, so it also runs (and can fail) on pull requests from forks.
+      - name: Run the checker's own tests
+        run: node --test 'scripts/*.test.mjs'
+
+      - name: Require CLIENT_APPS_READ_TOKEN
+        env:
+          CLIENT_APPS_READ_TOKEN: ${{ secrets.CLIENT_APPS_READ_TOKEN }}
+        run: |
+          if [ -z "${CLIENT_APPS_READ_TOKEN}" ]; then
+            echo "::error title=CLIENT_APPS_READ_TOKEN is not set::This check needs the repository secret CLIENT_APPS_READ_TOKEN (fine-grained PAT, read-only Contents on ${CLIENT_APPS_REPO}) to fetch ${FUNCTIONS_PATH}. Ask DevOps to provision it (README → 'CI: XAVI function-name check'). Note: secrets are not available to pull requests opened from forks."
+            exit 1
+          fi
+          echo "CLIENT_APPS_READ_TOKEN is present."
+
+      - name: Fetch functions.json from the client-apps default branch
+        env:
+          CLIENT_APPS_READ_TOKEN: ${{ secrets.CLIENT_APPS_READ_TOKEN }}
+        run: |
+          # The Contents API serves the default branch when no ref is given.
+          # --fail: treat HTTP >= 400 as a curl failure (and never save an error body as the
+          # manifest); --retry-all-errors: also retry 4xx/5xx and connection resets.
+          curl_status=0
+          http_code=$(curl --silent --show-error --fail \
+            --connect-timeout 10 --max-time 60 --retry 3 --retry-all-errors \
+            --output "${RUNNER_TEMP}/functions.json" \
+            --write-out '%{http_code}' \
+            --header "Authorization: Bearer ${CLIENT_APPS_READ_TOKEN}" \
+            --header "Accept: application/vnd.github.raw+json" \
+            --header "X-GitHub-Api-Version: 2022-11-28" \
+            "https://api.github.com/repos/${CLIENT_APPS_REPO}/contents/${FUNCTIONS_PATH}") || curl_status=$?
+          if [ "${curl_status}" != "0" ] || [ "${http_code}" != "200" ]; then
+            echo "::error title=Could not fetch ${FUNCTIONS_PATH}::curl exit ${curl_status}, HTTP ${http_code:-n/a} for ${CLIENT_APPS_REPO}/${FUNCTIONS_PATH} (after 3 retries). Check that CLIENT_APPS_READ_TOKEN is valid, not expired, and has read-only Contents access to ${CLIENT_APPS_REPO}."
+            exit 1
+          fi
+          echo "Fetched ${FUNCTIONS_PATH} ($(wc -c < "${RUNNER_TEMP}/functions.json") bytes)."
+
+      - name: Check XAVI function names against the runtime (--ci, no private names in the log)
+        run: node scripts/check-xavi-functions.mjs --ci --functions "${RUNNER_TEMP}/functions.json"
